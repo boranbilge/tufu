@@ -81,7 +81,6 @@
     <span class="count" data-cart-count>0</span>
   </button>
   </div>
-  <span class="led-line" aria-hidden="true"></span>
 </header>
 <div class="snow" aria-hidden="true"><i></i><i></i></div>
 
@@ -225,16 +224,11 @@
   <p class="kicker">Pazaryerlerinde de biz</p>
   <h2>TUFU'yu <em>favori mağazandan</em> al.</h2>
   <div class="market-row">
-    <a class="mp" href="#" data-store="trendyol" target="_blank" rel="noopener" style="--mp:#f27a1a" aria-label="TUFU Trendyol mağazası">
-      <img src="assets/pazaryeri/trendyol.svg" alt="Trendyol" loading="lazy" onerror="this.remove()"><span>Trendyol</span></a>
-    <a class="mp" href="#" data-store="hepsiburada" target="_blank" rel="noopener" style="--mp:#ff6000" aria-label="TUFU Hepsiburada mağazası">
-      <img src="assets/pazaryeri/hepsiburada.svg" alt="Hepsiburada" loading="lazy" onerror="this.remove()"><span>Hepsiburada</span></a>
-    <a class="mp" href="#" data-store="amazon" target="_blank" rel="noopener" style="--mp:#ff9900" aria-label="TUFU Amazon mağazası">
-      <img src="assets/pazaryeri/amazon.svg" alt="Amazon" loading="lazy" onerror="this.remove()"><span>Amazon</span></a>
-    <a class="mp" href="#" data-store="n11" target="_blank" rel="noopener" style="--mp:#7a2fe0" aria-label="TUFU n11 mağazası">
-      <img src="assets/pazaryeri/n11.svg" alt="n11" loading="lazy" onerror="this.remove()"><span>n11</span></a>
-    <a class="mp" href="#" data-store="pttavm" target="_blank" rel="noopener" style="--mp:#ffd400" aria-label="TUFU PttAVM mağazası">
-      <img src="assets/pazaryeri/pttavm.svg" alt="PttAVM" loading="lazy" onerror="this.remove()"><span>PttAVM</span></a>
+    <a class="mp" href="#" data-store="trendyol" target="_blank" rel="noopener" style="--mp:#f27a1a" aria-label="TUFU Trendyol mağazası"><span>Trendyol</span></a>
+    <a class="mp" href="#" data-store="hepsiburada" target="_blank" rel="noopener" style="--mp:#ff6000" aria-label="TUFU Hepsiburada mağazası"><span>Hepsiburada</span></a>
+    <a class="mp" href="#" data-store="amazon" target="_blank" rel="noopener" style="--mp:#ff9900" aria-label="TUFU Amazon mağazası"><span>Amazon</span></a>
+    <a class="mp" href="#" data-store="n11" target="_blank" rel="noopener" style="--mp:#7a2fe0" aria-label="TUFU n11 mağazası"><span>n11</span></a>
+    <a class="mp" href="#" data-store="pttavm" target="_blank" rel="noopener" style="--mp:#ffd400" aria-label="TUFU PttAVM mağazası"><span>PttAVM</span></a>
   </div>
 </section>
 
@@ -267,6 +261,7 @@
 </dialog>
 
 <!-- SEPET -->
+<div class="drawer-shell">
 <aside class="drawer" id="drawer" aria-label="Sepet">
   <div class="drawer-head"><h3>Sepetin</h3><button class="x" id="cartClose" aria-label="Kapat">×</button></div>
   <div class="drawer-items" id="cartItems"></div>
@@ -276,6 +271,7 @@
     <img class="pay-badge" src="assets/iyzico/iyzico-ile-ode-white.svg" alt="iyzico ile öde" width="210" height="31">
   </div>
 </aside>
+</div>
 <div class="scrim" id="scrim"></div>
 
 <script src="js/products.js"></script>

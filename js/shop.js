@@ -16,7 +16,15 @@ function mediaHTML(p, color, opts = {}){
   const draw = T.garment({ type:p.type, color, led:p.led, mode:opts.mode || p.mode });
   const kill = `var g=this.parentNode.querySelector('.g-wrap');if(g)g.remove()`;
   let real = "";
+  const gal = (p.gallery && (p.gallery[cname] || p.gallery["*"])) || null;
+  if (opts.gallery && gal && gal.length > 1){
+    return `<div class="gal" data-gal>${gal.map((g,i) => g.endsWith(".mp4")
+        ? `<video src="${g}" muted loop playsinline autoplay preload="metadata" aria-label="${p.name} ışıklı kürk videosu"></video>`
+        : `<img src="${g}" alt="${p.name} ${p.sub} ${cname} ışıklı kürk ${i+1}" decoding="async" ${i?'loading="lazy"':''}>`).join("")}</div>
+      <div class="gal-dots">${gal.map((_,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div>`;
+  }
   if (photo) real += `<img class="real" src="${photo}" alt="${p.name} ${p.sub} ${cname} ışıklı kürk" loading="lazy" decoding="async" onload="${kill}" onerror="this.remove()">`;
+  if (photo && gal && gal[1] && !opts.gallery) real += `<img class="real alt" src="${gal[1]}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
   if (p.video && !opts.noVideo && cname === p.colors[0][0]) real += `<video class="real" src="${p.video}" muted loop playsinline autoplay preload="metadata" onloadeddata="${kill};this.parentNode.classList.add('has-video')" onerror="this.remove()"></video>`;
   return draw + real;
 }
@@ -69,7 +77,13 @@ function openProduct(id, color){
   const p = P.find(x => x.id === id); if (!p) return;
   const st = { color: p.colors.some(c => c[0] === color) ? color : p.colors[0][0], size:null };
   const body = $("#sheetBody");
-  const draw = () => body.querySelector(".media").innerHTML = mediaHTML(p, hexOf(p, st.color));
+  const draw = () => {
+    const box = body.querySelector(".media"); box.innerHTML = mediaHTML(p, hexOf(p, st.color), { gallery:true });
+    const gal = box.querySelector("[data-gal]"); if (!gal) return;
+    const dots = box.querySelectorAll(".gal-dots i");
+    gal.addEventListener("scroll", () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); dots.forEach((d,k) => d.classList.toggle("on", k===i)); }, { passive:true });
+    dots.forEach((d,k) => d.onclick = () => gal.scrollTo({ left:k*gal.clientWidth, behavior:"smooth" }));
+  };
   body.innerHTML = `<div class="sheet-grid">
     <div class="media" style="--tint:${hexOf(p,st.color)}22"></div>
     <div class="sheet-info">
@@ -145,6 +159,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const msg = `Merhaba TUFU! Sipariş vermek istiyorum:\n${lines.join("\n")}\nToplam: ${tl(total())}`;
     window.open(`https://wa.me/${window.TUFU_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   };
+  // Pazaryeri linkleri
+  document.querySelectorAll("[data-store]").forEach(a => { const u = (window.TUFU_STORES || {})[a.dataset.store];
+    if (u) a.href = u; else { a.removeAttribute("target"); a.href = "#koleksiyon"; a.title = "Mağaza linki yakında"; } });
+  // Gece çekimleri: görünür olunca yükle ve oynat
+  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
+    if (e.isIntersecting){ if (!v.src) v.src = v.dataset.src; v.play().catch(()=>{}); } else v.pause(); }), { threshold:.25 });
+  document.querySelectorAll("video[data-src]").forEach(v => vio.observe(v));
   // Mobil alt bar: hero geçilince görünür
   const bar = $("#mbar"), hero = document.querySelector(".hero");
   new IntersectionObserver(([e]) => bar.classList.toggle("show", !e.isIntersecting)).observe(hero);

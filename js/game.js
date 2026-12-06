@@ -3,7 +3,8 @@
 const T = window.TUFU, P = window.PRODUCTS;
 const $ = s => document.querySelector(s);
 
-const LEDS  = [["Gökkuşağı","rainbow"],["Pembe","#ff7ad1"],["Buz mavisi","#7fd6ff"],["Altın","#ffd36e"],["Lila","#b79bff"]];
+const LEDS  = [["Gökkuşağı","rainbow"],["Pembe","#ff7ad1"],["Buz mavisi","#7fd6ff"],["Altın","#ffd36e"],["Lila","#b79bff"],["Yeşil","#5dff8a"],["Kırmızı","#ff4d5e"]];
+const HUE = { "#ff7ad1":285, "#7fd6ff":160, "#ffd36e":8, "#b79bff":225, "#5dff8a":95, "#ff4d5e":-38 }; // kürk tek renk tonu
 const MODES = [["Sabit","sabit","Hep açık"],["Yanıp sönen","yanip","Ritmik"],["Kayan","kayan","Akan ışık"]];
 const SCENES= [["Şehir gecesi","sehir","#1c1530"],["Konser","konser","#5b1f6e"],["Karlı gece","kar","#17304a"]];
 const LINES = ["Festival kraliçesi ✦","Herkes sana bakıyor","Gecenin yıldızı sensin","Bu kombin parlıyor","Işık sende, gerisi gölge","Kalabalıkta kaybolmazsın"];
@@ -16,6 +17,7 @@ let tab = "kurk";
 
 function loadLooks(){
   const cands = [];
+  P.forEach(p => { if (p.overlay) cands.push({ p, color:p.colors[0][0], photo:p.overlay.src, kind:"overlay", ...p.overlay }); });
   P.forEach(p => p.colors.forEach(([c]) => { const ph = T.modelOf(p, c); if (ph && !cands.some(x => x.photo === ph)) cands.push({ p, color:c, photo:ph }); }));
   return Promise.all(cands.map(x => new Promise(res => { const i = new Image(); i.onload = () => res(x); i.onerror = () => res(null); i.src = x.photo; })))
     .then(r => r.filter(Boolean));
@@ -24,10 +26,13 @@ function loadLooks(){
 let lastLook = -1;
 function draw(){
   const L = LOOKS[st.look], m = $("#gModel"), fresh = st.look !== lastLook; lastLook = st.look;
-  m.className = `g-model photo m-${st.mode}${st.led === "rainbow" ? " aura-rainbow" : ""}${L ? " dressed" : ""}${fresh ? " fresh" : ""}`;
-  m.innerHTML = `<div class="g-aura" style="${st.led === "rainbow" ? "" : `--aura:${st.led}`}"></div>
-    <img class="g-photo g-base" src="${BASE}" alt="TUFU manken">
-    ${L ? `<img class="g-photo g-dress" src="${L.photo}" alt="${L.p.name} ${L.p.sub} ${L.color} giymiş manken">` : ""}`;
+  const coat = L && L.kind === "overlay", rb = st.led === "rainbow";
+  m.className = `g-model photo m-${st.mode}${rb ? " aura-rainbow" : " tint"}${L && !coat ? " dressed" : ""}${coat ? " coated" : ""}${fresh ? " fresh" : ""}`;
+  m.innerHTML = `<div class="g-aura" style="${rb ? "" : `--aura:${st.led}`}"></div>
+    <div class="fig"><img class="g-photo g-base" src="${BASE}" alt="TUFU manken">
+      ${coat ? `<span class="coat-wrap" style="left:${L.x}%;top:${L.y}%;width:${L.w}%"><img class="g-coat" src="${L.src}" style="--hue:${HUE[st.led] || 0}deg" alt="${L.p.name} ${L.p.sub} giymiş manken"></span>` : ""}
+    </div>
+    ${L && !coat ? `<img class="g-photo g-dress" src="${L.photo}" alt="${L.p.name} ${L.p.sub} ${L.color} giymiş manken">` : ""}`;
   $("#gName").textContent = L ? `${L.p.name} · ${L.color} · ${T.tl(L.p.price)}` : "Henüz kürk yok";
   $("#gBuy").textContent = L ? "Bu kombini al" : "Kürk seç ↓";
 }
@@ -62,8 +67,8 @@ const tile = (label, sub, vis, pressed, data) =>
   `<button class="opt-tile" ${data} aria-pressed="${pressed}"><div class="ot-vis">${vis}</div><b>${label}</b>${sub?`<small>${sub}</small>`:""}</button>`;
 function opts(){
   let h = "";
-  if (tab === "kurk") h = tile("Kürksüz", "Mankeni sıfırla", `<img src="${BASE}" alt="" loading="lazy">`, st.look === -1, `data-look="-1"`) + LOOKS.map((L,i) => tile(`${L.p.name} · ${L.color}`, L.p.sub, `<img src="${L.photo}" alt="" loading="lazy">`, i===st.look, `data-look="${i}"`)).join("");
-  if (tab === "isik") h = LEDS.map(([n,v]) => tile(n, "Arka ışık", `<div class="dot" style="background:${v==="rainbow"?"linear-gradient(90deg,#ff7ad1,#7fd6ff,#ffd36e,#b79bff)":v};box-shadow:inset 0 0 20px rgba(0,0,0,.4)"></div>`, v===st.led, `data-led="${v}"`)).join("");
+  if (tab === "kurk") h = tile("Kürksüz", "Mankeni sıfırla", `<img src="${BASE}" alt="" loading="lazy">`, st.look === -1, `data-look="-1"`) + LOOKS.map((L,i) => tile(`${L.p.name} · ${L.color}`, L.kind === "overlay" ? "Sürükle, giydir ✦" : L.p.sub, `<img src="${L.photo}" alt="" loading="lazy" class="${L.kind === "overlay" ? "contain" : ""}">`, i===st.look, `data-look="${i}"`)).join("");
+  if (tab === "isik") h = LEDS.map(([n,v]) => tile(n, "LED rengi", `<div class="dot" style="background:${v==="rainbow"?"linear-gradient(90deg,#ff7ad1,#7fd6ff,#ffd36e,#b79bff)":v};box-shadow:inset 0 0 20px rgba(0,0,0,.4)"></div>`, v===st.led, `data-led="${v}"`)).join("");
   if (tab === "mod") h = MODES.map(([n,v,s]) => tile(n, s, `<div class="dot mode-dot md-${v}"></div>`, v===st.mode, `data-mode="${v}"`)).join("");
   if (tab === "mekan") h = SCENES.map(([n,v,c]) => tile(n, "", `<div class="dot" style="background:linear-gradient(${c},#08070b)"></div>`, v===st.scene, `data-scene="${v}"`)).join("");
   $("#gOpts").innerHTML = h;

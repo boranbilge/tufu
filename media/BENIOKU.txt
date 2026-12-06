@@ -1,0 +1,15 @@
+TUFU ürün görselleri buraya.
+
+Her ürün için (id adıyla):
+  bulut.jpg  bulut.mp4   -> Bulut RGB Beyaz Kürk Yelek
+  kutup.jpg  kutup.mp4   -> Kutup Kapüşonlu Kürk Ceket
+  pamuk.jpg  pamuk.mp4   -> Pamuk Crop Kürk Yelek
+  yildiz.jpg yildiz.mp4  -> Yıldız Kapüşonlu Gece Kürkü
+  mini.jpg   mini.mp4    -> Mini Bulut Çocuk Kürk Yelek
+  hero.mp4               -> Ana sayfadaki büyük video (dikey, karanlıkta ışıklar yanarken)
+
+Öneriler:
+- Fotoğraf: dikey 4:5 (örn. 1200x1500), koyu arka plan, ışıklar açık. 300 KB altı JPG.
+- Video: dikey, 5-10 sn, sessiz, döngüye uygun, 720p, 3 MB altı MP4 (H.264).
+- Dosya yoksa site otomatik olarak çizimi gösterir.
+- SADECE kendi çektiğiniz / hakkına sahip olduğunuz görselleri koyun.

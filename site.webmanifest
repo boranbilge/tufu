@@ -1,0 +1,19 @@
+{
+  "name": "TUFU Collection · Işıklı Kürk",
+  "short_name": "TUFU",
+  "description": "LED ışıklı kürk yelek ve ışıklı ceketler. RGB beyaz kürk.",
+  "lang": "tr-TR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ff7ad1",
+  "theme_color": "#ff7ad1",
+  "categories": ["shopping", "fashion", "lifestyle"],
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

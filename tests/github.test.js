@@ -97,3 +97,24 @@ test("ortam seçimi: Vercel'de token yoksa açık hata; token varsa GitHub", () 
   assert.equal(fromEnv({ GITHUB_TOKEN:"x" }).kind, "github");
   assert.equal(fromEnv({}).kind, "local");
 });
+
+test("diag: okuma ve yazma izinlerini adım adım raporlar, token'ı maskeler", async () => {
+  const mk = writeStatus => async (url, opts) => {
+    const p = new URL(url).pathname.replace("/repos/o/r", ""), m = opts.method;
+    const res = (code, body) => ({ status:code, ok:code < 300, statusText:"x", json: async () => body });
+    if (m === "GET" && p === "") return res(200, { private:false });
+    if (m === "GET" && p === "/git/ref/heads/main") return res(200, { object:{ sha:"c1" } });
+    if (m === "POST" && p === "/git/blobs") return writeStatus === 201 ? res(201, { sha:"b1" }) : res(writeStatus, { message:"Resource not accessible by personal access token" });
+    return res(404, {});
+  };
+  const good = await github({ token:"github_pat_ABCDEFGH1234", repo:"o/r", fetchImpl:mk(201) }).diag();
+  assert.equal(good.read, "ok"); assert.equal(good.branchOk, "ok"); assert.equal(good.write, "ok");
+  assert.equal(good.token, "github_pat_…1234"); assert.ok(!JSON.stringify(good).includes("ABCDEFGH"));
+  const bad = await github({ token:"github_pat_X9", repo:"o/r", fetchImpl:mk(403) }).diag();
+  assert.equal(bad.read, "ok"); assert.match(bad.write, /yazma izni yok.*POST \/git\/blobs/);
+});
+
+test("fromEnv: ortam değişkenlerindeki boşlukları temizler", () => {
+  const s = fromEnv({ GITHUB_TOKEN:" github_pat_abc\n", GITHUB_REPO:"o/r " });
+  assert.equal(s.kind, "github");
+});

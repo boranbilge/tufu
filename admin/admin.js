@@ -535,6 +535,17 @@ const VIEWS = {
     return [header("Geçmiş", "Panelden yapılan her kayıt saklanır. Eski bir sürüme dönmek için yükleyin, kontrol edin, sonra kaydedin."), box];
   },
   yardim: () => [header("Yardım", "Paneli kullanırken bilmeniz gerekenler."),
+    card("Bağlantı testi", (() => { const out = el("div", { class:"lead", style:{ margin:"10px 0 0" } });
+      const row = (k, v, good) => el("p", null, el("b", null, k + ": "), el("span", { style:{ color: good == null ? "" : good ? "#3ecf8e" : "#ff6b81" } }, String(v)));
+      return el("div", null, el("p", { class:"hint" }, "Kaydetme çalışmazsa buna basın. Sitenin GitHub'a yazıp yazamadığını kontrol eder."),
+        el("button", { class:"btn", id:"diagBtn", onclick: async ev => { const b = ev.currentTarget; b.disabled = true; out.innerHTML = "Kontrol ediliyor…";
+          try { const d = await api("diag", { method:"POST" }); out.innerHTML = "";
+            if (d.kind !== "github"){ out.append(row("Depolama", "Yerel disk (geliştirme modu)", true)); return; }
+            out.append(row("Depo", d.repo + " / " + d.branch), row("Kullanılan token", d.token + (d.tokenSpace ? " (başında/sonunda boşluk var!)" : ""), !d.tokenSpace),
+              row("Okuma", d.read === "ok" ? "Başarılı" : d.read, d.read === "ok"), row("Dal", d.branchOk === "ok" ? "Bulundu" : d.branchOk, d.branchOk === "ok"),
+              row("Yazma", d.write === "ok" ? "Başarılı — kaydetme çalışmalı" : d.write, d.write === "ok"),
+              row("Yayın", d.deploy.env + (d.deploy.commit ? " · " + d.deploy.commit : "")));
+          } catch (e){ out.innerHTML = ""; out.append(row("Hata", e.message, false)); } finally { b.disabled = false; } } }, "GitHub bağlantısını test et"), out); })()),
     card("Nasıl çalışır?", el("div", { class:"lead", style:{ margin:0 }, html:
       "<p>1. Soldan bölüm seçin, değişikliği yapın. Sağdaki önizleme anında güncellenir.</p><p>2. <b>Kaydet ve yayınla</b>'ya basın (veya Ctrl+S). Değişiklikler yaklaşık <b>1 dakika</b> içinde canlı sitede olur. Üstteki durum “Yayında” olunca tamamdır.</p><p>3. Bir şey ters giderse <b>Geçmiş</b>'ten eski sürüme dönebilirsiniz.</p><p>Tarayıcı kapanırsa kaydedilmemiş değişiklikler bu cihazda taslak olarak saklanır; tekrar girince geri yüklemeniz istenir.</p>" })),
     card("Yazı biçimleri", el("div", { class:"lead", style:{ margin:0 }, html:

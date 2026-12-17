@@ -2,3 +2,6 @@
 Thumbs.db
 desktop.ini
 .vercel
+.env*
+node_modules
+.admin-tmp

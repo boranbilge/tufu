@@ -1,0 +1,10 @@
+{
+  "name": "tufu-site",
+  "private": true,
+  "description": "TUFU Collection sitesi ve yönetim paneli",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build:pages": "node scripts/build.js",
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

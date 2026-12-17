@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 # Yapay zekâ arama motorları (GEO) için açık
 User-agent: GPTBot

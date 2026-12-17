@@ -48,22 +48,22 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#heroStage").classList.toggle("dark", on);
   };
 
-  // ---- Ürün rafı
-  $("#productRail").innerHTML = P.map(p => `
+  // ---- Ürün rafı (bölüm admin panelinden gizlenmiş olabilir)
+  if ($("#productRail")) $("#productRail").innerHTML = P.map(p => `
     <button class="card" data-id="${p.id}" aria-label="${p.name} ${p.sub}">
       <div class="media" style="--tint:${p.colors[0][1]}22">
         ${mediaHTML(p, p.colors[0][1])}
-        ${p.badge ? `<span class="tag">${p.badge}</span>` : ""}
+        ${p.soldOut ? `<span class="tag">Tükendi</span>` : p.badge ? `<span class="tag">${p.badge}</span>` : ""}
       </div>
       <div class="card-meta">
         <div><h3>${p.name}</h3><p>${p.sub}</p><div class="swatches">${p.colors.map(c=>`<i style="background:${c[1]}"></i>`).join("")}</div></div>
         <span class="price">${tl(p.price)}</span>
       </div>
     </button>`).join("");
-  $("#productRail").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openProduct(c.dataset.id); });
+  if ($("#productRail")) $("#productRail").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openProduct(c.dataset.id); });
   document.querySelectorAll("[data-rail]").forEach(b => b.onclick = () => { const r = $("#productRail"); r.scrollBy({ left: +b.dataset.rail * r.clientWidth * .8, behavior:"smooth" }); });
   document.querySelectorAll("[data-open-product]").forEach(b => b.onclick = () => openProduct(b.dataset.openProduct));
-  document.querySelectorAll("[data-play]").forEach(a => a.onclick = e => { e.preventDefault(); const sec = $("#oyun"); if (!sec.classList.contains("open")) $("#gLaunch").click(); else $("#gLaunch").scrollIntoView({ behavior:"smooth" }); });
+  document.querySelectorAll("[data-play]").forEach(a => a.onclick = e => { e.preventDefault(); const sec = $("#oyun"); if (!sec) return; if (!sec.classList.contains("open")) $("#gLaunch").click(); else $("#gLaunch").scrollIntoView({ behavior:"smooth" }); });
   T.observe();
 
   // Oyundan / linkten gelen ürün: #urun=bulut&renk=Ekru
@@ -92,14 +92,14 @@ function openProduct(id, color){
       <div><p class="lbl">Renk · <span data-cl>${st.color}</span></p><div class="opts">${p.colors.map(([n,c])=>`<button class="opt" data-color="${n}" aria-pressed="${n===st.color}"><i style="background:${c}"></i>${n}</button>`).join("")}</div></div>
       <div><p class="lbl">Beden</p><div class="opts">${p.sizes.map(s=>`<button class="opt" data-size="${s}" aria-pressed="false">${s}</button>`).join("")}</div></div>
       <ul class="list">${p.feats.map(f=>`<li>${f}</li>`).join("")}</ul>
-      <div class="sheet-cta"><button class="btn btn-light full" id="addBtn">Beden seç</button></div>
+      <div class="sheet-cta"><button class="btn btn-light full" id="addBtn"${p.soldOut ? " disabled" : ""}>${p.soldOut ? "Tükendi · Yakında tekrar" : "Beden seç"}</button></div>
     </div></div>`;
   draw();
   body.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.color){ st.color = b.dataset.color; body.querySelectorAll("[data-color]").forEach(x => x.setAttribute("aria-pressed", x===b)); body.querySelector("[data-cl]").textContent = st.color; draw(); }
-    if (b.dataset.size){ st.size = b.dataset.size; body.querySelectorAll("[data-size]").forEach(x => x.setAttribute("aria-pressed", x===b)); $("#addBtn").textContent = `Sepete ekle · ${tl(p.price)}`; }
-    if (b.id === "addBtn"){
+    if (b.dataset.size){ st.size = b.dataset.size; body.querySelectorAll("[data-size]").forEach(x => x.setAttribute("aria-pressed", x===b)); if (!p.soldOut) $("#addBtn").textContent = `Sepete ekle · ${tl(p.price)}`; }
+    if (b.id === "addBtn" && !p.soldOut){
       if (!st.size){ b.textContent = "Önce bedenini seç ↑"; return; }
       add(p, st.color, st.size); sheet().close(); openCart();
     }
@@ -120,6 +120,7 @@ cart = cart.filter(i => P.some(p => p.id === i.id));
 const save = () => { try { localStorage.setItem("tufu-cart", JSON.stringify(cart)); } catch(e){} render(); };
 const total = () => cart.reduce((a,i) => a + i.qty * i.price, 0);
 function add(p, color, size){
+  if (p.soldOut) return;
   const key = `${p.id}|${color}|${size}`, hit = cart.find(i => i.key === key);
   hit ? hit.qty++ : cart.push({ key, id:p.id, name:p.name, sub:p.sub, price:p.price, color, size, qty:1 });
   save();

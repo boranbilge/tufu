@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TUFU Yönetim Paneli</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c0b0f">
+<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<!-- GİRİŞ -->
+<section class="login" id="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brand"><span class="lw">TUFU<i></i></span><small>YÖNETİM PANELİ</small></div>
+    <label>E-posta<input type="email" name="email" id="lEmail" autocomplete="username" required></label>
+    <label>Şifre
+      <span class="pw"><input type="password" name="password" id="lPass" autocomplete="current-password" required><button type="button" class="pw-eye" id="lEye" aria-label="Şifreyi göster">👁</button></span>
+    </label>
+    <p class="login-err" id="lErr" role="alert"></p>
+    <button class="btn primary full" id="lBtn">Giriş yap</button>
+    <p class="hint center">Siteye dön: <a href="/">tufucollection.com.tr</a></p>
+  </form>
+</section>
+
+<!-- PANEL -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="brand sm"><span class="lw">TUFU<i></i></span><small>YÖNETİM</small></div>
+    <span class="status" id="status" data-s="ok">Hazır</span>
+    <div class="top-actions">
+      <button class="btn ghost" id="btnPreview" title="Önizlemeyi aç/kapat">👁 <span class="hide-sm">Önizleme</span></button>
+      <a class="btn ghost hide-sm" href="/" target="_blank" rel="noopener">Siteyi aç ↗</a>
+      <button class="btn ghost" id="btnDiscard" disabled title="Kaydedilmemiş değişiklikleri at">↺ <span class="hide-sm">Vazgeç</span></button>
+      <button class="btn primary" id="btnSave" disabled>Kaydet ve yayınla</button>
+      <button class="btn ghost icon" id="btnLogout" title="Çıkış yap" aria-label="Çıkış yap">⏻</button>
+    </div>
+  </header>
+  <nav class="side" id="side" aria-label="Bölümler"></nav>
+  <main class="editor" id="editor"></main>
+  <aside class="preview" id="preview">
+    <div class="pv-bar">
+      <div class="seg" id="pvSize"><button data-w="desktop" aria-pressed="true">🖥 Masaüstü</button><button data-w="mobile" aria-pressed="false">📱 Mobil</button></div>
+      <span class="hint" id="pvNote">Canlı önizleme · kaydetmeden görürsün</span>
+    </div>
+    <div class="pv-frame" id="pvFrame" data-w="desktop"><iframe id="pv" title="Site önizlemesi"></iframe></div>
+  </aside>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" id="modalCard"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/lib/render.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

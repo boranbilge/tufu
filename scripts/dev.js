@@ -45,6 +45,8 @@ function createServer(){
       if (p.endsWith(".html")) { res.writeHead(308, { Location: p.replace(/(index)?\.html$/, "") }); return res.end(); } // cleanUrls
       return serveFile(req, res, f);
     }
+    const nf = path.join(ROOT, "404.html"); // Vercel gibi: özel 404 sayfası
+    if (fs.existsSync(nf)){ res.writeHead(404, { "Content-Type":"text/html; charset=utf-8" }); return res.end(fs.readFileSync(nf)); }
     res.writeHead(404, { "Content-Type":"text/plain; charset=utf-8" }); res.end("404");
   });
 }

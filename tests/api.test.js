@@ -195,3 +195,41 @@ test("çıkış yapınca oturum kapanır; 5 hatalı denemede kilitlenir", async 
   assert.equal((await call(CREDS)).statusCode, 200);
   void x;
 });
+
+test("firma bilgileri kaydedilince yasal sayfalara, 404, robots ve llms dosyalarına işlenir", async () => {
+  await c.login();
+  const { data:{ content, base } } = await c.req("content");
+  content.company = { ...content.company, name:"TUFU Tekstil & Ltd", address:"Atatürk Cd. No:1 Ankara", taxOffice:"Çankaya", taxNo:"1234567890", email:"info@tufu.test", mersis:"" };
+  const r = await c.req("save", { method:"POST", body:{ content, base } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const ilt = fs.readFileSync(path.join(site.dir, "iletisim.html"), "utf8");
+  assert.match(ilt, /<td>TUFU Tekstil &amp; Ltd<\/td>/); assert.match(ilt, /<td>Çankaya \/ 1234567890<\/td>/);
+  assert.match(ilt, /<td>info@tufu\.test<\/td>/); assert.match(ilt, /<th>MERSİS<\/th><td>—<\/td>/);
+  assert.ok(!/\{\{|\[ŞİRKET|\[AÇIK ADRES/.test(ilt), "doldurulmamış etiket kalmamalı");
+  assert.match(fs.readFileSync(path.join(site.dir, "404.html"), "utf8"), /noindex/);
+  assert.match(fs.readFileSync(path.join(site.dir, "robots.txt"), "utf8"), /Sitemap: https:\/\/www\.tufucollection\.com\.tr\/sitemap\.xml/);
+  assert.match(fs.readFileSync(path.join(site.dir, "llms.txt"), "utf8"), /## Ürünler/);
+  assert.match(fs.readFileSync(path.join(site.dir, "index.html"), "utf8"), /"email":"info@tufu\.test"/);
+  const bad = await c.req("save", { method:"POST", body:{ content:{ ...content, company:{ ...content.company, email:"yanlis", taxNo:"12" } }, base:r.data.base } });
+  assert.equal(bad.status, 422);
+  assert.deepEqual(bad.data.errors.map(e => e.path).sort(), ["company.email", "company.taxNo"]);
+});
+
+test("medya silme: sadece kullanılmayan media dosyaları silinebilir", async () => {
+  await c.login();
+  fs.writeFileSync(path.join(site.dir, "media/kullanilmayan.png"), PNG);
+  const del = p => c.req("deleteMedia", { method:"POST", body:{ path:p } });
+  const anon = client(srv.base);
+  assert.equal((await anon.req("deleteMedia", { method:"POST", body:{ path:"media/kullanilmayan.png" } })).status, 401);
+  assert.equal((await del("media/bulut.jpg")).status, 409, "içerikte kullanılan");
+  assert.equal((await del("media/model-base.webp")).status, 409, "oyun kodunda kullanılan");
+  assert.equal((await del("assets/og.jpg")).status, 400, "assets silinemez");
+  assert.equal((await del("media/../content/site.json")).status, 400);
+  assert.equal((await del("media/../index.html")).status, 400);
+  assert.equal((await del("media/yok.png")).status, 404);
+  assert.ok(fs.existsSync(path.join(site.dir, "media/bulut.jpg")));
+  const ok = await del("media/kullanilmayan.png");
+  assert.equal(ok.status, 200, JSON.stringify(ok.data)); assert.equal(ok.data.changed, true);
+  assert.ok(!fs.existsSync(path.join(site.dir, "media/kullanilmayan.png")));
+  assert.ok(!(await c.req("media")).data.files.some(f => f.path === "media/kullanilmayan.png"));
+});

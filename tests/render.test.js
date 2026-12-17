@@ -124,15 +124,33 @@ test("yasal sayfa ve site haritası", () => {
   const c = base(), pg = c.pages.find(p => p.slug === "kvkk");
   const html = R.renderPage(c, pg);
   assert.match(html, /<title>KVKK Aydınlatma Metni \| TUFU Collection<\/title>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/tufucollection\.com\.tr\/kvkk">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.tufucollection\.com\.tr\/kvkk">/);
   assert.ok(html.includes("Son güncelleme: " + pg.updated));
   const sm = R.renderSitemap(c, "2026-12-17");
   assert.equal((sm.match(/<url>/g) || []).length, 1 + c.pages.length);
-  assert.ok(sm.includes("<loc>https://tufucollection.com.tr/kvkk</loc><lastmod>2026-12-17</lastmod>"));
+  assert.ok(sm.includes("<loc>https://www.tufucollection.com.tr/kvkk</loc><lastmod>2026-12-17</lastmod>"));
 });
 
 test("sürüm parmak izi içerik değişince değişir", () => {
   const a = base(), b = base(); b.hero.lead += "!";
   assert.equal(R.version(a), R.version(base()));
   assert.notEqual(R.version(a), R.version(b));
+});
+
+test("firma etiketleri: kaçış, boş değer, bilinmeyen etiket, telefon", () => {
+  const c = base();
+  c.company = { name:"A & B <x>", email:"", phone:"" };
+  const out = R.fillTokens("<p>{{unvan}}|{{eposta}}|{{telefon}}|{{bilinmeyen}}|{{ site }}</p>", c);
+  assert.equal(out, "<p>A &amp; B &lt;x&gt;|—|0532 551 19 91|{{bilinmeyen}}|tufucollection.com.tr</p>");
+  c.company.phone = "0212 000 00 00";
+  assert.match(R.fillTokens("{{telefon}}", c), /0212 000 00 00/);
+  // yasal sayfalarda eski köşeli parantezli yer tutucular kalmamış olmalı
+  base().pages.forEach(p => assert.ok(!/\[[A-ZÇĞİÖŞÜ ]{4,}/.test(p.body), p.slug));
+});
+
+test("robots.txt her bot için /admin ve /api'yi kapatır; 404 sayfası noindex", () => {
+  const r = R.renderRobots(base());
+  assert.equal((r.match(/User-agent:/g) || []).length, (r.match(/Disallow: \/admin/g) || []).length);
+  const nf = R.render404(base());
+  assert.match(nf, /noindex/); assert.ok(!/rel="canonical"/.test(nf));
 });

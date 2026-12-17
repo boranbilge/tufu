@@ -6,13 +6,28 @@ Disallow: /api/
 # Yapay zekâ arama motorları (GEO) için açık
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
-Sitemap: https://tufucollection.com.tr/sitemap.xml
+
+Sitemap: https://www.tufucollection.com.tr/sitemap.xml

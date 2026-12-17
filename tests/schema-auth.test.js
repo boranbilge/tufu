@@ -65,8 +65,8 @@ test("vitrin ürünü silinmişse hata", () => {
 });
 
 test("sayfa adresi: ayrılmış isimler ve tekrar engellenir", () => {
-  const c = base(); c.pages[0].slug = "admin"; c.pages[1].slug = c.pages[2].slug;
-  const e = errs(c); assert.ok(e.includes("pages.0.slug")); assert.ok(e.includes("pages.2.slug"));
+  const c = base(); c.pages[0].slug = "admin"; c.pages[3].slug = "404"; c.pages[1].slug = c.pages[2].slug;
+  const e = errs(c); assert.ok(e.includes("pages.0.slug")); assert.ok(e.includes("pages.2.slug")); assert.ok(e.includes("pages.3.slug"));
 });
 
 test("eksik bölüm listesi tamamlanır, bilinmeyen bölüm atılır", () => {

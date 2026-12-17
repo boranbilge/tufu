@@ -1,19 +1,27 @@
 # TUFU Collection
 
-> TUFU Collection (tufucollection.com.tr), Türkiye'de LED ışıklı kürk yelek ve ışıklı ceket satan bir moda markasıdır. Ürünler uzun tüylü kürkün içine yerleştirilmiş, USB şarjlı ve çıkarılabilir LED modül taşır.
+> Türkiye'de LED ışıklı kürk yelek ve ışıklı ceket üreten marka.
 
-## Ürün kategorileri
-- Işıklı kürk: LED ışıklı kürk yelekler (kapüşonlu ve crop kesim)
-- Işıklı ceket: kapüşon, ön hat ve kol ağızlarında LED bulunan kürk ceketler
-- RGB beyaz kürk: beyaz kürk üzerinde renk değiştiren RGB LED; en çok tercih edilen model (Bulut)
+## Ürünler
+- Bulut RGB Beyaz Kapüşonlu Kürk Ceket: ₺1.490. Kar beyazı uzun tüylü kapüşonlu kürk ceket, renk değiştiren RGB LED, USB şarjlı.
+- Kutup Kapüşonlu Işıklı Kürk Ceket: ₺1.890. Fermuarlı tam boy kürk ceket; kapüşon, ön hat ve kol ağızlarında LED.
+- Pamuk Crop Işıklı Kürk Yelek: ₺1.290. Kısa kesim, kabarık yakalı ışıklı kürk yelek.
+- Yıldız Neon Işıklı Kürk Kaban: ₺2.090. Siyah ve beyaz renkte, kapüşon, ön hat ve kol ağızlarında renk değiştiren neon LED'li uzun tüylü kürk kaban.
+- Mini Bulut Çocuk Işıklı Kürk Yelek: ₺990. Çocuklar için düşük voltajlı LED'li kürk yelek.
+- Işıltı Işıklı Kürk Ceket Kapüşonlu Kısa Kesim: ₺1.690. Su geçirmez RGB LED, 16 renk, telefon ve uzaktan kumandayla kontrol edilen kapüşonlu kısa kesim ışıklı kürk ceket.
+- Işıltı Işıklı Kürk Tozluk: ₺690. Uzun tüylü, RGB LED'li ışıklı kürk tozluk.
+- TUFU Power 5000 mAh Powerbank: ₺399. Işıklı kürk LED modülleri için 5000 mAh cep powerbank.
 
-## Öne çıkanlar
-- USB ile şarj edilen, çıkarılabilir LED modül
-- Işık modları: sabit, yanıp sönen, kayan
-- Modül çıkarıldığında yıkanabilir
-- Sınırlı üretim, Türkiye geneline kargo, 14 gün iade
+## Sipariş ve iletişim
+- Sipariş WhatsApp üzerinden alınır: https://wa.me/905325511991
+- Türkiye geneline kargo, iade koşulları: https://www.tufucollection.com.tr/iade-ve-degisim
 
 ## Sayfalar
-- [Ana sayfa ve koleksiyon](https://tufucollection.com.tr/)
-- [Işıklı kürk rehberi](https://tufucollection.com.tr/#isikli-kurk)
-- [Sık sorulan sorular](https://tufucollection.com.tr/#sss)
+- [Ana sayfa ve koleksiyon](https://www.tufucollection.com.tr/)
+- [Işıklı kürk rehberi](https://www.tufucollection.com.tr/#isikli-kurk)
+- [Sık sorulan sorular](https://www.tufucollection.com.tr/#sss)
+- [Mesafeli Satış Sözleşmesi ve Ön Bilgilendirme Formu](https://www.tufucollection.com.tr/mesafeli-satis-sozlesmesi)
+- [İptal, İade ve Değişim Koşulları](https://www.tufucollection.com.tr/iade-ve-degisim)
+- [KVKK Aydınlatma Metni](https://www.tufucollection.com.tr/kvkk)
+- [Gizlilik ve Çerez Politikası](https://www.tufucollection.com.tr/gizlilik)
+- [Hakkımızda ve İletişim](https://www.tufucollection.com.tr/iletisim)

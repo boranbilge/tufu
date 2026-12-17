@@ -146,7 +146,7 @@ function wrapField(path, label, input, { hint, max } = {}){
   const errs = path ? S.errors.filter(e => e.path === path) : [];
   // Tek bir form elemanıysa <label>, karmaşık alanlarda <div> (tıklamalar yanlış düğmeye gitmesin)
   const simple = /^(INPUT|TEXTAREA|SELECT)$/.test(input.tagName);
-  const f = el(simple ? "label" : "div", { class:"field" + (errs.length ? " has-err" : "") }, el("span", null, label), input);
+  const f = el(simple ? "label" : "div", { class:"field" + (errs.length ? " has-err" : ""), "data-path":path || null }, el("span", null, label), input);
   if (max && input.value != null){
     const c = el("div", { class:"count" }); const up = () => { const n = input.value.length; c.textContent = `${n} / ${max}`; c.classList.toggle("over", n > max); };
     input.addEventListener("input", up); up(); f.append(c);
@@ -434,15 +434,40 @@ function sectionToggle(id){
   if (i < 0) return null;
   return toggle(`sections.${i}.visible`, "Bu bölüm anasayfada görünsün", null, { side:true });
 }
+// Sitede eksik kalanlar: panel açılışında gösterilir, tıklayınca ilgili yere gider
+function missing(){
+  const c = S.content, k = c.company || {}, out = [];
+  const req = [["name", "unvan"], ["address", "adres"], ["taxOffice", "vergi dairesi"], ["taxNo", "vergi no / TCKN"], ["email", "e-posta"]].filter(([f]) => !String(k[f] || "").trim()).map(x => x[1]);
+  if (req.length) out.push({ t:"Firma bilgileri eksik: " + req.join(", ") + ". Yasal sayfalar için gerekli.", go:["genel"], field:"company.name" });
+  const noPhoto = c.products.filter(p => p.active !== false && !pThumb(p));
+  if (noPhoto.length) out.push({ t:`${noPhoto.length} üründe fotoğraf yok (${noPhoto.map(p => p.name).join(", ")}). Sitede çizim gösteriliyor.`, go:["urunler", c.products.indexOf(noPhoto[0])] });
+  const ytext = new Date().getFullYear() + "";
+  if (c.footer && c.footer.copyright && /\b20\d\d\b/.test(c.footer.copyright) && !c.footer.copyright.includes(ytext)) out.push({ t:"Alt bilgideki telif yılı eski: " + c.footer.copyright, go:["footer"] });
+  return out;
+}
+function checklist(){
+  const m = missing();
+  if (!m.length) return card(null, el("p", { style:{ margin:0, color:"#3ecf8e" } }, "✓ Sitede eksik bilgi görünmüyor."));
+  return el("section", { class:"card warn" }, el("h3", null, "Tamamlanması gerekenler"),
+    el("ul", { class:"todo" }, m.map(x => el("li", null, el("button", { type:"button", class:"linkish", onclick:() => { go(...x.go); if (x.field) setTimeout(() => { const f = document.querySelector(`[data-path="${x.field}"] input, [data-path="${x.field}"] textarea`); f && (f.scrollIntoView({ block:"center" }), f.focus()); }, 60); } }, x.t)))));
+}
 function header(t, lead){ return [el("h1", null, t), lead ? el("p", { class:"lead" }, lead) : null]; }
 
 const VIEWS = {
   genel: () => [
-    header("Genel ayarlar", "Google'da görünen başlık, WhatsApp numarası ve üst duyuru."),
+    header("Genel ayarlar", "Google'da görünen başlık, WhatsApp numarası, firma bilgileri ve üst duyuru."),
+    checklist(),
     card("Duyuru çubuğu (en üst)", toggle("announce.enabled", "Duyuru görünsün"), text("announce.text", "Duyuru metni", { max:160, hint:"Bölmek için ✦ kullanın. Ör: Kış 2026 koleksiyonu yayında ✦ Sınırlı üretim" })),
     card("WhatsApp ve sipariş",
       text("contact.whatsapp", "WhatsApp numarası", { placeholder:"905321234567", inputmode:"numeric", hint:"90 ile başlayan, boşluksuz 12 hane. Sepetteki siparişler bu numaraya gelir." }),
       text("contact.whatsappMessage", "Sağ alttaki WhatsApp butonunun hazır mesajı", { area:true, rows:2, max:300 })),
+    card("Firma bilgileri (yasal sayfalarda görünür)",
+      el("p", { class:"hint", style:{ marginTop:0 } }, "Mesafeli satış sözleşmesi, KVKK ve İletişim sayfalarında otomatik kullanılır. Yasal olarak doldurulması gerekir; boş olanlar sitede “—” görünür."),
+      text("company.name", "Unvan / ad soyad", { max:200, placeholder:"Örn. Tuğkan Çetin veya TUFU Tekstil Ltd. Şti." }),
+      text("company.address", "Açık adres", { area:true, rows:2, max:300 }),
+      grid(2, text("company.taxOffice", "Vergi dairesi", { max:100 }), text("company.taxNo", "Vergi no / TCKN", { max:20, inputmode:"numeric", hint:"Şahıs şirketinde TCKN" })),
+      grid(2, text("company.email", "E-posta", { max:120, placeholder:"info@tufucollection.com.tr", inputmode:"email" }), text("company.mersis", "MERSİS no", { max:30, hint:"Varsa" })),
+      grid(2, text("company.phone", "Telefon", { max:30, hint:"Boşsa WhatsApp numarası kullanılır" }), text("company.hours", "Çalışma saatleri", { max:200 }))),
     card("Google / SEO",
       text("seo.title", "Sayfa başlığı", { max:120, hint:"Google sonuçlarında mavi başlık. 50–60 karakter ideal." }),
       text("seo.description", "Açıklama", { area:true, max:320, hint:"Google sonuçlarında başlığın altındaki yazı. 140–160 karakter ideal." }),
@@ -512,12 +537,21 @@ const VIEWS = {
   medya: () => {
     const grid = el("div", { class:"lib" }, el("div", { class:"hint" }, "Yükleniyor…"));
     const q = el("input", { type:"search", placeholder:"Dosya ara…" });
-    const draw = () => { grid.innerHTML = ""; allMedia().filter(m => m.path.includes(q.value.trim().toLowerCase())).forEach(m => grid.append(el("button", { type:"button", title:"Yolu kopyala", onclick:() => { navigator.clipboard && navigator.clipboard.writeText(m.path); toast("Dosya yolu kopyalandı: " + m.path); } },
-      el("div", { class:"lt" }, isVideo(m.path) ? el("video", { src:src(m.path), muted:true, preload:"metadata" }) : el("img", { src:src(m.path), alt:"", loading:"lazy" }), isVideo(m.path) ? el("span", { class:"vid-badge" }, "VİDEO") : null),
-      el("small", null, m.path.split("/").pop()), el("small", null, (m.pending ? "Kaydedilmeyi bekliyor · " : "") + fmtSize(m.size || 0))))); };
+    const used = p => JSON.stringify(S.content).includes(`"${p}"`) || (S.saved || "").includes(`"${p}"`);
+    const del = async m => {
+      if (!await ask("Dosya silinsin mi?", `"${m.path.split("/").pop()}" kalıcı olarak silinecek. Eski bir sürüme dönerseniz bu görsel o sürümde görünmez.`, { ok:"Sil", danger:true })) return;
+      try { await api("deleteMedia", { method:"POST", body:{ path:m.path } }); S.media = S.media.filter(x => x.path !== m.path); draw(); toast("Dosya silindi. Yaklaşık 1 dakikada siteden kalkar."); }
+      catch (e){ toast(e.message, true); }
+    };
+    const draw = () => { grid.innerHTML = ""; allMedia().filter(m => m.path.includes(q.value.trim().toLowerCase())).forEach(m => {
+      const canDel = !m.pending && m.path.startsWith("media/") && !used(m.path);
+      grid.append(el("div", { class:"li" }, el("button", { type:"button", title:"Yolu kopyala", onclick:() => { navigator.clipboard && navigator.clipboard.writeText(m.path); toast("Dosya yolu kopyalandı: " + m.path); } },
+        el("div", { class:"lt" }, isVideo(m.path) ? el("video", { src:src(m.path), muted:true, preload:"metadata" }) : el("img", { src:src(m.path), alt:"", loading:"lazy" }), isVideo(m.path) ? el("span", { class:"vid-badge" }, "VİDEO") : null),
+        el("small", null, m.path.split("/").pop()), el("small", null, (m.pending ? "Kaydedilmeyi bekliyor · " : used(m.path) ? "Kullanılıyor · " : "") + fmtSize(m.size || 0))),
+        canDel ? el("button", { type:"button", class:"del-m", title:"Sil", "aria-label":"Sil: " + m.path, onclick:() => del(m) }, "🗑") : null)); }); };
     q.addEventListener("input", draw);
     loadMedia(true).then(draw).catch(e => { grid.innerHTML = ""; grid.append(el("div", { class:"empty" }, e.message)); });
-    return [header("Medya kütüphanesi", "Sitedeki tüm görsel ve videolar. Yeni yüklenenler, bir alanda kullanılıp kaydedildiğinde yayına girer."),
+    return [header("Medya kütüphanesi", "Sitedeki tüm görsel ve videolar. Yeni yüklenenler, bir alanda kullanılıp kaydedildiğinde yayına girer. Hiçbir yerde kullanılmayan dosyaları 🗑 ile silebilirsiniz."),
       card(null, uploader("any", () => draw()), el("div", { class:"lib-tools" }, q), grid)];
   },
   gecmis: () => {
@@ -658,7 +692,8 @@ function pageForm(i){
         a_del(i); } } }, "Sayfayı sil")),
     card("Bilgiler", grid(2, text(P + ".title", "Sayfa başlığı (sekme ve Google)", { max:120 }), text(P + ".slug", "Adres", { hint:"tufucollection.com.tr/" + p.slug })),
       text(P + ".heading", "Sayfadaki büyük başlık", { max:150 }), grid(2, text(P + ".updated", "Son güncelleme tarihi", { placeholder:"6 Aralık 2026" }), text(P + ".description", "Google açıklaması", { max:320 }))),
-    card("İçerik", rte(P + ".body", "Sayfa metni")),
+    card("İçerik", rte(P + ".body", "Sayfa metni"),
+      el("p", { class:"hint" }, "Otomatik doldurulan etiketler (Genel ayarlar → Firma bilgileri): ", R.TOKEN_NAMES.map(t => el("code", { style:{ marginRight:"6px" } }, "{{" + t + "}}")))),
   ];
 }
 function a_del(i){ const p = S.content.pages[i]; S.content.pages.splice(i, 1); S.content.footer.links = S.content.footer.links.filter(l => l.href !== "/" + p.slug); changed(); go("sayfalar"); }

@@ -270,6 +270,40 @@ test("A'dan Z'ye: site + yönetim paneli gerçek tarayıcıda", { skip: !CHROME 
       await b.eval(`T.click("Değişiklikleri at", document.querySelector("#modal"))`);
     });
 
+    await t.test("eksikler listesi firma bilgilerine götürür; firma bilgisi önizlemesiz kaydedilip sayfaya işlenir", async () => {
+      await b.eval(`T.side("Genel ayarlar")`);
+      await b.waitFor(`document.querySelector(".card.warn")`);
+      assert.match(await b.eval(`return document.querySelector(".card.warn").textContent`), /Firma bilgileri eksik/);
+      await b.eval(`[...document.querySelectorAll(".card.warn .linkish")].find(x => x.textContent.includes("Firma")).click()`);
+      await b.waitFor(`document.activeElement === T.input("Unvan")`, 3000);
+      await b.eval(`T.set("Unvan", "E2E Tekstil"); T.set("Açık adres", "Test Sk. 1"); T.set("Vergi dairesi", "Kadıköy"); T.set("Vergi no / TCKN", "12345678901"); T.set("E-posta", "e2e@tufu.test")`);
+      await b.shot("09-panel-firma");
+      await b.eval(`T.click("Kaydet ve yayınla")`);
+      await b.waitFor(`/Kaydedildi|Yayında/.test(T.status())`, 10000);
+      const html = fs.readFileSync(path.join(site.dir, "iletisim.html"), "utf8");
+      assert.match(html, /<td>E2E Tekstil<\/td>/); assert.match(html, /<td>Kadıköy \/ 12345678901<\/td>/);
+      await b.eval(`T.side("Genel ayarlar")`); await sleep(150);
+      assert.ok(!(await b.eval(`return (document.querySelector(".card.warn") || {}).textContent || ""`)).includes("Firma"), "firma uyarısı kalkmalı");
+    });
+
+    await t.test("medya: kullanılmayan dosya silinir, kullanılan dosyada sil butonu yok", async () => {
+      fs.writeFileSync(path.join(site.dir, "media/e2e-sil.png"), fs.readFileSync(path.join(site.dir, "assets/icons/icon-192.png")));
+      await b.eval(`T.side("Medya kütüphanesi")`);
+      await b.waitFor(`[...document.querySelectorAll(".lib .li")].some(x => x.textContent.includes("e2e-sil.png"))`, 5000);
+      const r = await b.eval(`const li = n => [...document.querySelectorAll(".lib .li")].find(x => x.textContent.includes(n)); return [!!li("e2e-sil.png").querySelector(".del-m"), !!li("bulut.jpg").querySelector(".del-m")]`);
+      assert.deepEqual(r, [true, false]);
+      await b.shot("10-panel-medya");
+      await b.eval(`[...document.querySelectorAll(".lib .li")].find(x => x.textContent.includes("e2e-sil.png")).querySelector(".del-m").click()`);
+      await b.waitFor(`!document.querySelector("#modal").hidden`); await b.eval(`T.click("Sil", document.querySelector("#modal"))`);
+      await b.waitFor(`![...document.querySelectorAll(".lib .li")].some(x => x.textContent.includes("e2e-sil.png"))`, 5000);
+      assert.ok(!fs.existsSync(path.join(site.dir, "media/e2e-sil.png")));
+    });
+
+    await t.test("olmayan sayfa özel 404 gösterir", async () => {
+      const r = await fetch(srv.base + "/boyle-bir-sayfa-yok"); assert.equal(r.status, 404);
+      assert.match(await r.text(), /karanlıkta/);
+    });
+
     // ---------------- 7. Mobil panel
     await t.test("panel mobilde kullanılabilir (taşma yok)", async () => {
       await b.viewport(390, 844, true); await sleep(300);
@@ -277,7 +311,7 @@ test("A'dan Z'ye: site + yönetim paneli gerçek tarayıcıda", { skip: !CHROME 
       const r = await b.eval(`return [document.documentElement.scrollWidth, innerWidth, T.vis(document.querySelector("#btnSave"))]`);
       assert.ok(r[0] <= r[1], "taşma: " + r); assert.ok(r[2], "kaydet butonu görünmeli");
       // panel içindeki hiçbir eleman ekrandan taşmamalı (her görünüm için)
-      for (const v of ["Ürünler", "Genel ayarlar", "Giriş alanı", "Pazaryerleri", "Yasal ve ek sayfalar"]){
+      for (const v of ["Ürünler", "Genel ayarlar", "Giriş alanı", "Pazaryerleri", "Yasal ve ek sayfalar", "Medya kütüphanesi", "Yardım"]){
         await b.eval(`T.side(${JSON.stringify(v)})`); await sleep(200);
         if (v === "Ürünler"){ await b.eval(`document.querySelector(".prow").click()`); await sleep(200); }
         const over = await b.eval(`const ed = document.querySelector("#editor"); return [ed.scrollWidth - ed.clientWidth, [...ed.querySelectorAll("*")].filter(e => T.vis(e) && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName).slice(0, 5)]`);

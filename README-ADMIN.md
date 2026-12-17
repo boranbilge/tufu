@@ -31,3 +31,10 @@ npm run build:pages  # content/site.json elle değişirse sayfaları yeniden ür
   `sitemap.xml` bu dosyadan **üretilir**; elle değiştirmeyin (bir sonraki kayıtta ezilir).
 - Kod: `lib/render.js` (sayfa üretici), `lib/schema.js` (doğrulama), `lib/auth.js` (giriş),
   `lib/storage.js` (GitHub / yerel disk), `lib/admin-api.js` (API), `admin/` (panel arayüzü).
+
+## Sonradan eklenenler
+- **Firma bilgileri** (Genel ayarlar): unvan, adres, vergi, e-posta. Yasal sayfalardaki `{{unvan}}`, `{{adres}}`, `{{eposta}}` gibi etiketler kayıtta bunlarla doldurulur; boşsa "—" görünür.
+- **Tamamlanması gerekenler** listesi Genel ayarların başında eksikleri gösterir.
+- **Medya silme**: yalnızca içerikte ve site kodunda kullanılmayan `media/` dosyaları silinebilir.
+- **404.html, robots.txt, llms.txt** de içerikten üretilir; elle düzenlemeyin.
+- **Bağlantı testi** (Yardım): kaydetme çalışmazsa token'ın yazma iznini kontrol eder.

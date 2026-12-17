@@ -427,7 +427,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .legal p,.legal li{color:#cfc9c1;font-size:15px;line-height:1.75}
 .legal ul,.legal ol{padding-left:20px;display:grid;gap:6px;margin:8px 0}
 .legal a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
-.legal a.btn{color:#141216;text-decoration:none;margin-top:10px}
+.legal a.btn{color:#141216;text-decoration:none;margin-top:10px}.legal a.btn-line{color:var(--text)}
 .legal strong{color:var(--text)}
 .ft{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
 .ft th,.ft td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}

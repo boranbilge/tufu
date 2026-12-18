@@ -2,10 +2,10 @@
   "seo": {
     "siteUrl": "https://www.tufucollection.com.tr",
     "title": "Işıklı Kürk, Işıklı Ceket ve RGB Beyaz Kürk | TUFU Collection",
-    "description": "TUFU Collection: LED ışıklı kürk yelek ve ışıklı ceketler. RGB beyaz kürk, USB şarjlı, çıkarılabilir LED modül. Sınırlı üretim, Türkiye'nin her yerine kargo.",
+    "description": "TUFU Collection’ın ışıklı suni kürk yelek, ceket ve aksesuarlarını keşfet. Yeni koleksiyon hazırlanıyor.",
     "keywords": "ışıklı kürk, ışıklı ceket, rgb beyaz kürk, led kürk, ışıklı yelek, led ceket, ışıklı kürk yelek, tufu",
     "ogTitle": "TUFU Collection · Işıklı Kürk ve Işıklı Ceket",
-    "ogDescription": "Karanlıkta parlayan LED ışıklı kürk yelek ve ceketler. RGB beyaz kürk, USB şarjlı.",
+    "ogDescription": "Işıklı suni kürk yelek, ceket ve aksesuarlar. TUFU Collection’ın yeni koleksiyonu hazırlanıyor.",
     "ogImage": "assets/og.jpg",
     "orgDescription": "Türkiye'de LED ışıklı kürk yelek ve ışıklı ceket üreten marka."
   },
@@ -25,7 +25,7 @@
   },
   "announce": {
     "enabled": true,
-    "text": "Kış 2027 koleksiyonu yayında ✦ Sınırlı üretim"
+    "text": "TUFU Collection ✦ Yeni koleksiyon hazırlanıyor"
   },
   "snow": true,
   "nav": [
@@ -47,9 +47,9 @@
     }
   ],
   "hero": {
-    "kicker": "Işıklı kürk · Işıklı ceket · Kış 2026",
+    "kicker": "Işıklı suni kürk · TUFU Collection",
     "title": "Işığını\n*giy.*",
-    "lead": "Uzun tüylü kürk, içine gizlenmiş LED. Gündüz yumuşacık bir kürk, gece olunca kalabalığın tek ışığı.",
+    "lead": "Gündüz yumuşak suni kürk. Gece, tüylerin arasından yayılan ışık. TUFU Collection’ın ışıklı yelek, ceket ve aksesuarlarını keşfet.",
     "image": "media/model-beyaz.webp",
     "imageAlt": "Pastel ışıklı beyaz kapüşonlu kürk giyen manken",
     "cta1": {
